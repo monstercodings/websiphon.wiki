@@ -48,8 +48,10 @@ public class SpiderDemo {
         request.setMaxDepth(1);
         // 设置超时
         request.setTimeout(6000);
-        // 将任务推送给爬虫
+        // 将任务推送给爬虫(异步)
         crawler.push(request);
+        // 由于是使用test进行测试，此处必须阻塞主线程
+        // 使用main函数或配合spring开发时无需做任何线程阻塞的动作，Websiphon会持续运行
         Thread.currentThread().join();
     }
 }
