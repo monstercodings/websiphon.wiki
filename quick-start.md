@@ -4,7 +4,6 @@
 
 ```java
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
 import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
 import top.codings.websiphon.bean.PushResult;
@@ -17,6 +16,7 @@ import top.codings.websiphon.core.context.event.listener.WebAsyncEventListener;
 import top.codings.websiphon.core.context.event.listener.WebSyncEventListener;
 import top.codings.websiphon.core.context.event.sync.*;
 import top.codings.websiphon.core.plugins.ExtractUrlPlugin;
+import top.codings.websiphon.core.plugins.RateLimiterPlugin;
 import top.codings.websiphon.core.plugins.UrlFilterPlugin;
 import top.codings.websiphon.core.processor.WebProcessorAdapter;
 import top.codings.websiphon.core.proxy.ProxyBuilder;
@@ -26,8 +26,6 @@ import top.codings.websiphon.core.support.CrawlerBuilder;
 import top.codings.websiphon.exception.WebException;
 import top.codings.websiphon.exception.WebParseException;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
@@ -49,11 +47,6 @@ public class SpiderDemo {
                     @Override
                     public void process(WebRequest request, CrawlerContext context) throws WebParseException {
                         if (!request.getResponse().getContentType().startsWith("text")) {
-                            try {
-                                FileUtils.writeByteArrayToFile(new File("./log/img.png"), request.getResponse().getBytes());
-                            } catch (IOException e) {
-                                e.printStackTrace();
-                            }
                             return;
                         }
                         log.debug("收到响应 -> {} | {}", Jsoup.parse(request.getResponse().getHtml()).title(), request.getUrl());
@@ -69,7 +62,7 @@ public class SpiderDemo {
                 // 添加URL去重插件，第一个入参表示预期最大容量，第二个参数表示去重误差率
                 .addLast(new UrlFilterPlugin(2000000, 0.0001D))
                 // 添加请求速率控制插件，入参表示允许每秒发起多少个请求
-                // .addLast(new RateLimiterPlugin(2))
+                .addLast(new RateLimiterPlugin(2))
                 // 监听爬虫启动事件
                 .addListener(new WebSyncEventListener<WebCrawlStartEvent>() {
                     @Override
@@ -165,7 +158,7 @@ public class SpiderDemo {
         request.setUrl("https://www.163.com/");
         // 使用扩散插件的情况下，最大的扩散深度
         request.setMaxDepth(1);
-        request.setTimeout(30000);
+        request.setTimeout(6000);
         // 将任务推送给爬虫
         crawler.push(request);
         // 打印QPS相关信息
@@ -178,7 +171,7 @@ public class SpiderDemo {
                             context.getRateResult().getEverySecondCount(),
                             context.getRateResult().getTotalMessage().get(),
                             context.getRateResult().getSuccessCount().get());
-                    TimeUnit.SECONDS.sleep(1);
+                    TimeUnit.SECONDS.sleep(10);
                 }
             } catch (InterruptedException e) {
                 return;
