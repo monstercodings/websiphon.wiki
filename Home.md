@@ -19,7 +19,7 @@
 
 1. [框架简介](introduce)
 1. [快速开始](quick_start)
+1. [最佳实践](best_practice)
 1. [框架概念](architecture)
 1. 组件开发
-1. 最佳实践
 1. 内部原理
