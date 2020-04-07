@@ -143,14 +143,15 @@
 		> 默认不做3xx响应的跳转，可通过显示构造请求器`public ApacheWebRequester(boolean redirect)`，入参redirect=true打开自动跳转功能
 	1. **top.codings.websiphon.core.requester.Cdp4jWebRequester**
 		> 使用开源Chrome操作框架Cdp4j进行封装的浏览器级别的动态请求器，可用于爬取复杂动态渲染/异步加载数据类型的页面，入参chromePath表示Chrome驱动路径，headless表示是否使用无界面模式
-* 读写管道  
-	* **top.codings.websiphon.core.pipeline.BasicReadWritePipeline**  
+* 文件读写管道  
+	* **top.codings.websiphon.core.pipeline.FilePipeline**  
 	
 		```java
-		public BasicReadWritePipeline()
-		public BasicReadWritePipeline(int currentRequestByHost)
+		public FilePipeline(String filePath, String charset)
 		```
-		currentRequestByHost代表每个域名可允许的最大并发数，默认为2。
+		`filePath` - 文件路径  
+                `charset` - 读取该文件的编码
+
 * 文档处理器  
 	> 如果要使用以下处理器，均要求任务对象是`top.codings.websiphon.bean.WebRequestDoc`或其子类。  
 	1. **top.codings.websiphon.core.processor.support.DmicNewsExtractorProcessor**  
